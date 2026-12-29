@@ -137,13 +137,15 @@ void syncSharedAudioLibrary().catch((err) => {
 const app = express();
 app.set('trust proxy', 1);
 
-// Strict same-origin / configured APP_URL CORS policy (never wildcard with auth)
+// Strict same-origin / configured APP_URL / FRONTEND_URL CORS policy (never wildcard with auth)
 const allowedOrigins = new Set<string>();
-if (process.env.APP_URL) {
-  try {
-    allowedOrigins.add(new URL(process.env.APP_URL).origin);
-  } catch {
-    // ignore invalid env URL
+for (const envUrl of [process.env.APP_URL, process.env.FRONTEND_URL]) {
+  if (envUrl) {
+    try {
+      allowedOrigins.add(new URL(envUrl).origin);
+    } catch {
+      // ignore invalid env URL
+    }
   }
 }
 app.use(

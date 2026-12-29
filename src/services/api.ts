@@ -1,3 +1,5 @@
+const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
 export function setAuthToken(_token: string | null): void {
   // No sign-in required; public workspace mode is active.
 }
@@ -7,7 +9,8 @@ export function getAuthToken(): string | null {
 }
 
 export function mediaUrl(path: string): string {
-  return path;
+  if (!API_BASE || /^https?:\/\//i.test(path)) return path;
+  return `${API_BASE}${path}`;
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -16,11 +19,17 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(path, { ...options, headers });
+  const target = API_BASE && path.startsWith('/api') ? `${API_BASE}${path}` : path;
+  const res = await fetch(target, { ...options, headers });
   const contentType = res.headers.get('content-type') || '';
   const data = contentType.includes('application/json') ? await res.json() : await res.text();
 
   if (!res.ok) {
+    if (res.status === 404 && !contentType.includes('application/json')) {
+      throw new Error(
+        'Backend API not found (HTTP 404). FrameDrop requires its Node.js + FFmpeg backend running—static hosting like Vercel alone cannot run /api/* routes, SQLite, or FFmpeg.'
+      );
+    }
     const message =
       typeof data === 'object' && data && 'error' in data
         ? String((data as { error: unknown }).error)

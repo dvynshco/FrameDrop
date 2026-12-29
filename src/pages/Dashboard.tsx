@@ -33,8 +33,12 @@ export function Dashboard() {
 
   if (error || !data) {
     return (
-      <div className="rounded-lg border border-[#F43F5E]/40 bg-[#121218] p-6 text-sm text-[#FDA4AF]">
-        {error || 'Unable to load dashboard data.'}
+      <div className="rounded-lg border border-[#F43F5E]/40 bg-[#121218] p-6 space-y-2">
+        <h2 className="font-display text-base font-semibold text-[#F4F4F7]">Backend API unavailable</h2>
+        <p className="text-sm text-[#FDA4AF]">{error || 'Unable to load dashboard data.'}</p>
+        <p className="text-xs text-[#A1A1B2] leading-relaxed">
+          To run FrameDrop live, deploy the repository using the included <code className="font-mono text-[#DDD6FE]">Dockerfile</code> on a host that supports Node.js and FFmpeg (such as Railway, Render, or Fly.io), or keep the frontend on Vercel and set <code className="font-mono text-[#DDD6FE]">VITE_API_BASE_URL</code> to your hosted backend URL.
+        </p>
       </div>
     );
   }
