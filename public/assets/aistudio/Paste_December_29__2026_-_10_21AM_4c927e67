@@ -1,0 +1,1299 @@
+# FRAMEDROP — COMPLETE SOFTWARE DEVELOPMENT BLUEPRINT
+
+## 1. PROJECT OVERVIEW
+
+Build a fully functional, open-source AI-powered video clipping and content publishing platform named FrameDrop.
+
+FrameDrop should allow content creators and clipping editors to transform long-form videos, livestreams, YouTube videos and Twitch streams into engaging short-form videos.
+
+The platform must automate the majority of the clipping workflow:
+
+1. Import videos through supported YouTube and Twitch links or uploaded files.
+2. Transcribe the source video.
+3. Identify interesting moments and potential highlights.
+4. Generate multiple short clips.
+5. Identify the strongest hook from the source material.
+6. Automatically place the hook at the beginning of the clip when appropriate.
+7. Generate dynamic subtitles.
+8. Apply custom editing styles.
+9. Add suitable background music and sound effects from the user's audio library.
+10. Export in different aspect ratios and resolutions.
+11. Schedule or directly publish clips to YouTube.
+12. Track video performance and analytics.
+13. Analyse trends in the selected content niche every week.
+14. Use performance data and trend research to improve future clip recommendations.
+
+IMPORTANT REQUIREMENTS:
+
+- The application must be fully open-source.
+- Do not integrate Gemini into any application feature.
+- Do not make Gemini a mandatory dependency.
+- Users must be able to connect their own AI providers using API keys.
+- The application must work as a website.
+- The application must also be deployable from a public GitHub repository.
+- All major frontend features must connect to working backend functionality.
+- Do not create placeholder buttons or fake analytics.
+- Use Python for the backend, React for the frontend and FFmpeg for video processing.
+
+---
+
+## 2. TECHNOLOGY STACK
+
+### Frontend
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- shadcn/ui or an equivalent open-source component library
+- Lucide icons
+- Recharts for analytics
+- React Router for navigation
+
+### Backend
+- Python 3.11+
+- FastAPI
+- Pydantic
+- SQLAlchemy
+- PostgreSQL
+- Redis for background job coordination
+- Celery or an equivalent open-source task queue
+
+### Video processing
+- FFmpeg
+- FFprobe
+- OpenCV
+- MoviePy where appropriate
+- Whisper or faster-whisper for transcription
+- PySceneDetect for scene detection
+
+### AI integration
+
+Create a provider-independent AI integration layer.
+
+Support:
+- OpenAI-compatible API endpoints.
+- Anthropic-compatible integrations where practical.
+- Ollama for locally hosted models.
+- Custom API endpoints.
+- User-defined model names.
+
+Never hardcode a single AI provider.
+
+Each user must be able to configure their own provider, API key, endpoint and model.
+
+The application must not depend on Gemini.
+
+---
+
+## 3. APPLICATION DESIGN AND UI
+
+Create a clean, professional, modern dark-themed interface.
+
+Design direction:
+- Dark charcoal background.
+- Black and dark grey surfaces.
+- Purple accent colour.
+- Subtle borders.
+- Rounded cards.
+- Clear typography.
+- Smooth transitions.
+- Minimal unnecessary animations.
+- Consistent spacing.
+- Responsive layout.
+
+The application should feel like a professional video editing SaaS product.
+
+### Main navigation
+
+Create these sidebar sections:
+
+1. Dashboard
+2. Create Clips
+3. Streamers
+4. Video Library
+5. Editor
+6. Audio Library
+7. Publishing
+8. Content Calendar
+9. Analytics
+10. Niche Research
+11. AI Settings
+12. Settings
+
+The sidebar should be collapsible.
+
+---
+
+## 4. DASHBOARD
+
+Create a central dashboard showing:
+
+- Total videos processed.
+- Total clips generated.
+- Total published videos.
+- Total views.
+- Average views per published clip.
+- Videos waiting for approval.
+- Scheduled uploads.
+- Recent processing activity.
+- Recent published clips.
+- Processing queue.
+- Weekly performance overview.
+
+Add a quick-action section:
+
+- Create new clips.
+- Add a streamer.
+- Import a video.
+- Open the editor.
+- View analytics.
+
+All dashboard information must come from the database.
+
+Do not use fabricated statistics.
+
+---
+
+## 5. STREAMER MANAGEMENT
+
+Create a dedicated Streamers section.
+
+Users should be able to create separate profiles for the streamers they produce clips for.
+
+Each streamer profile must include:
+
+- Streamer name.
+- Profile picture.
+- Description.
+- YouTube channel link.
+- Twitch channel link.
+- Content niche.
+- Preferred clip duration.
+- Preferred aspect ratio.
+- Caption style.
+- Subtitle settings.
+- Background music preferences.
+- Sound effect preferences.
+- Hook preferences.
+- Default editing template.
+- Publishing destination.
+- Custom branding.
+
+Allow users to create unlimited streamer profiles.
+
+Each profile should have its own editing configuration.
+
+Example:
+
+Streamer A:
+- Gaming content.
+- Fast subtitles.
+- Purple captions.
+- 9:16 aspect ratio.
+- Energetic editing.
+- Frequent sound effects.
+
+Streamer B:
+- Podcast content.
+- Minimal subtitles.
+- White captions.
+- 9:16 aspect ratio.
+- Clean editing.
+- Minimal background audio.
+
+Allow users to duplicate, edit and delete profiles.
+
+When a user imports a video, allow them to select which streamer profile it belongs to.
+
+The selected profile should automatically apply its editing preferences.
+
+---
+
+## 6. VIDEO IMPORT SYSTEM
+
+Create a video import page.
+
+Support three import methods:
+
+### A. YouTube URL
+
+Allow users to paste a YouTube video URL.
+
+The application should:
+- Validate the URL.
+- Retrieve permitted video metadata.
+- Identify the video title and duration.
+- Check whether the content can legally and technically be processed.
+- Import the source using an authorised method.
+
+### B. Twitch URL
+
+Allow users to paste:
+- Twitch VOD URLs.
+- Supported Twitch clip URLs.
+- Stream recordings accessible to the user.
+
+Use official Twitch APIs and authorised access methods where required.
+
+### C. Local upload
+
+Allow users to upload:
+- MP4
+- MOV
+- MKV
+- WebM
+- AVI
+
+Implement upload progress, file validation and size limits.
+
+For large files, use chunked uploads.
+
+IMPORTANT:
+Respect platform terms, copyright and creator permissions. Do not implement DRM circumvention or bypass access restrictions.
+
+After import, create a processing job and show its status.
+
+Processing states:
+- Queued.
+- Downloading.
+- Extracting audio.
+- Transcribing.
+- Analysing.
+- Generating clips.
+- Editing.
+- Completed.
+- Failed.
+
+---
+
+## 7. AI HIGHLIGHT DETECTION
+
+This is one of the most important features.
+
+Build an AI-powered highlight detection pipeline.
+
+### Step 1: Transcription
+
+Transcribe the complete video using Whisper or faster-whisper.
+
+Store:
+- Full transcript.
+- Individual words.
+- Word timestamps.
+- Speaker information where available.
+- Language.
+
+### Step 2: Content analysis
+
+Send transcript segments and timestamps to the selected AI model.
+
+Ask the model to identify potential highlights.
+
+Look for:
+- Funny moments.
+- Unexpected reactions.
+- Interesting opinions.
+- Arguments.
+- Emotional moments.
+- Surprising statements.
+- Important information.
+- Gameplay achievements.
+- Exciting gameplay moments.
+- Strong storytelling moments.
+- Memorable quotes.
+- High-energy conversations.
+
+### Step 3: Highlight scoring
+
+Assign every potential highlight a score.
+
+Consider:
+- Opening strength.
+- Context completeness.
+- Emotional intensity.
+- Entertainment value.
+- Uniqueness.
+- Potential audience interest.
+- Whether the moment makes sense without the full stream.
+
+Generate multiple candidate clips.
+
+Each candidate must contain:
+- Start timestamp.
+- End timestamp.
+- Suggested title.
+- Description.
+- Highlight category.
+- AI explanation.
+- Confidence score.
+- Suggested hook.
+- Suggested caption style.
+
+Do not claim that any clip is guaranteed to go viral.
+
+### Step 4: Highlight selection
+
+Display candidate clips in a selection interface.
+
+Allow users to:
+- Preview.
+- Edit start and end times.
+- Regenerate.
+- Approve.
+- Reject.
+- Add to editing queue.
+
+---
+
+## 8. AUTOMATIC HOOK GENERATION
+
+Implement a dedicated hook-generation system.
+
+The AI must identify the most attention-grabbing moment within a selected clip.
+
+Examples:
+- An unexpected reaction.
+- A funny statement.
+- A surprising reveal.
+- An interesting question.
+- A dramatic statement.
+- A particularly exciting moment.
+
+Where appropriate, place this moment at the beginning of the clip.
+
+The original chronological context must remain understandable.
+
+Do not insert misleading statements or remove important context.
+
+Allow two modes:
+
+1. Automatic hook placement.
+2. Manual hook selection.
+
+If the hook comes from a later section of the source video, preserve its original audio and video synchronisation.
+
+Add optional hook text overlays.
+
+Example:
+- "WAIT FOR WHAT HAPPENS NEXT"
+- "HE ACTUALLY SAID THAT?"
+- "THIS WAS UNEXPECTED"
+
+These should be editable and must not be generated as misleading clickbait.
+
+---
+
+## 9. VIDEO EDITOR
+
+Create a dedicated editing workspace.
+
+The editor should have:
+
+- Video preview.
+- Timeline.
+- Video track.
+- Audio track.
+- Sound effects track.
+- Subtitle track.
+- Text overlay track.
+- Aspect ratio selector.
+- Resolution selector.
+- Playback controls.
+- Export button.
+
+### Custom editing styles
+
+Allow users to create and save editing presets.
+
+Preset settings should include:
+
+- Caption font.
+- Font size.
+- Font weight.
+- Caption colour.
+- Highlight colour.
+- Caption position.
+- Caption animation.
+- Text outline.
+- Text shadow.
+- Background.
+- Video crop.
+- Zoom intensity.
+- Transition style.
+- Audio settings.
+- Sound effect intensity.
+
+Provide starter presets:
+
+1. Gaming Fast.
+2. Podcast Clean.
+3. MrBeast-Inspired Dynamic.
+4. Minimal White.
+5. Cinematic.
+6. Meme Style.
+7. Custom.
+
+These are editing presets, not copies of copyrighted assets or branding.
+
+Allow users to save custom styles per streamer.
+
+---
+
+## 10. SUBTITLES AND DYNAMIC CAPTIONS
+
+Generate subtitles automatically using the transcription system.
+
+Support:
+- Word-by-word captions.
+- Sentence-based captions.
+- Two-line captions.
+- Highlighted keywords.
+- Animated captions.
+- Karaoke-style highlighting.
+- Static captions.
+
+Customization:
+
+- Font family.
+- Font size.
+- Font colour.
+- Highlight colour.
+- Background colour.
+- Outline thickness.
+- Shadow.
+- Position.
+- Alignment.
+- Animation.
+- Maximum words per line.
+- Maximum characters per line.
+- Timing adjustments.
+
+Add subtitle templates.
+
+Users should be able to:
+- Edit subtitle text.
+- Correct transcription mistakes.
+- Change timestamps.
+- Delete captions.
+- Add new captions.
+- Preview subtitle animations.
+
+Support SRT and ASS subtitle formats.
+
+Use FFmpeg and appropriate subtitle rendering tools to burn captions into exported videos.
+
+Make sure captions remain inside the safe area for vertical videos.
+
+---
+
+## 11. AUDIO LIBRARY
+
+Create an Audio Library section.
+
+The application must scan and organise the user's supplied audio folder.
+
+IMPORTANT AUDIO CLASSIFICATION:
+
+The following three files are BACKGROUND MUSIC, not sound effects:
+
+- tamar
+- say goodbye
+- ts pmo
+
+All other audio files in the supplied folder must be classified as SOUND EFFECTS.
+
+Do not accidentally classify these three background tracks as sound effects.
+
+### Background music
+
+Create a separate Background Music category.
+
+The AI can select one of the three background music tracks according to the clip's mood and context.
+
+Allow:
+- Volume control.
+- Fade-in.
+- Fade-out.
+- Start timestamp.
+- End timestamp.
+- Looping.
+- Music ducking when someone speaks.
+
+### Sound effects
+
+All other audio files should be stored in the Sound Effects category.
+
+Automatically choose appropriate sound effects based on the content.
+
+Examples:
+- Funny moment: comedic sound effect.
+- Surprise: surprise sound effect.
+- Transition: transition sound.
+- Important reveal: impact sound.
+- Exciting moment: energetic effect.
+
+The AI should consider the audio's filename, metadata and content when selecting effects.
+
+Do not place sound effects randomly.
+
+Allow multiple sound effects per clip.
+
+Provide:
+- Volume control.
+- Timestamp positioning.
+- Fade control.
+- Preview.
+- Remove.
+- Replace.
+
+### Audio management
+
+Support:
+- WAV.
+- MP3.
+- M4A.
+- AAC.
+- OGG.
+- FLAC.
+
+Automatically scan new files added to the audio folder.
+
+Never overwrite original audio files.
+
+Use a configurable audio folder path.
+
+---
+
+## 12. CUSTOM VIDEO FORMATS AND EXPORT
+
+Allow custom aspect ratios.
+
+Include:
+
+- 9:16 — Vertical Shorts.
+- 16:9 — Standard landscape.
+- 1:1 — Square.
+- 4:5 — Portrait.
+- 4:3 — Classic.
+- Custom width and height.
+
+Resolution options:
+- 720p.
+- 1080p.
+- 1440p.
+- 2160p where supported.
+
+Export formats:
+- MP4.
+- MOV.
+- WebM.
+
+For YouTube publishing, prioritise MP4 with H.264 video and AAC audio.
+
+Implement:
+- Configurable bitrate.
+- Frame rate selection.
+- Audio bitrate.
+- CRF quality settings.
+- Hardware acceleration where available.
+- Progress reporting.
+- Export cancellation.
+
+Validate exported files before publishing.
+
+---
+
+## 13. YOUTUBE ACCOUNT INTEGRATION
+
+Implement official YouTube Data API v3 integration.
+
+Users should be able to connect their own YouTube account through Google OAuth 2.0.
+
+Do not ask users to provide their YouTube password.
+
+OAuth should request only the permissions necessary for publishing and analytics.
+
+Features:
+
+- Connect YouTube account.
+- Display connected channel.
+- Disconnect account.
+- Select publishing channel.
+- Upload processed clips.
+- Set title.
+- Set description.
+- Add tags.
+- Select visibility.
+- Upload thumbnail where supported.
+- Publish immediately.
+- Schedule publication.
+
+Support:
+- Private.
+- Unlisted.
+- Public.
+
+The application must handle:
+- Expired access tokens.
+- Refresh tokens.
+- Upload failures.
+- Upload progress.
+- API quota limits.
+- Retry logic.
+
+Securely encrypt stored OAuth credentials.
+
+Never expose OAuth tokens to the React frontend.
+
+---
+
+## 14. SCHEDULING AND CONTENT CALENDAR
+
+Create a complete scheduling system.
+
+Users should be able to schedule multiple videos in advance.
+
+Create:
+- Calendar view.
+- Weekly view.
+- Monthly view.
+- Scheduled queue.
+- Published queue.
+- Failed queue.
+
+Each scheduled video should contain:
+
+- Video ID.
+- Streamer ID.
+- YouTube channel.
+- Title.
+- Description.
+- Thumbnail.
+- Scheduled date.
+- Scheduled time.
+- Time zone.
+- Visibility.
+- Publishing status.
+
+Use Celery workers and Redis for background scheduling.
+
+The scheduler should:
+- Check upcoming uploads.
+- Start uploads at the configured time.
+- Retry temporary failures.
+- Prevent duplicate publishing.
+- Record publishing results.
+
+Allow users to edit or cancel scheduled uploads.
+
+---
+
+## 15. VIDEO ANALYTICS
+
+Create a dedicated Analytics section.
+
+Use official YouTube Analytics API integrations where authorised and available.
+
+Display actual retrieved statistics.
+
+For each uploaded video, show:
+
+- Views.
+- Likes.
+- Comments.
+- Shares where available.
+- Average view duration where available.
+- Watch time where available.
+- Audience retention where available.
+- Publication date.
+- Video title.
+- Video thumbnail.
+- Channel.
+
+Create visual charts using Recharts.
+
+### Individual video analytics
+
+Every published clip should have an analytics page.
+
+Include:
+- Performance over time.
+- Views over time.
+- Engagement information.
+- Comparison with the user's other clips.
+- Performance by streamer.
+- Performance by editing style.
+
+### Overall analytics
+
+Create an overview showing:
+- Total views.
+- Total uploads.
+- Average performance.
+- Best-performing videos.
+- Best-performing streamer.
+- Best-performing editing style.
+- Recent growth.
+
+Clearly distinguish unavailable metrics from zero values.
+
+Never generate fake analytics.
+
+Respect YouTube API permissions and reporting limitations.
+
+---
+
+## 16. WEEKLY NICHE RESEARCH AND AI IMPROVEMENT
+
+Create a dedicated Niche Research section.
+
+This feature should run automatically once per week.
+
+The AI should analyse the user's selected niche.
+
+Examples:
+- Gaming.
+- Minecraft.
+- GTA.
+- Podcasts.
+- Commentary.
+- IRL streaming.
+- Esports.
+- Entertainment.
+
+### Research pipeline
+
+Every week:
+
+1. Identify the user's active content niches.
+2. Retrieve available public trend information from legitimate sources.
+3. Analyse relevant YouTube and other permitted platform data.
+4. Identify popular topics and content patterns.
+5. Analyse available video performance information from the user's own channel.
+6. Compare successful and unsuccessful clips.
+7. Identify recurring characteristics of successful content.
+8. Generate editing recommendations.
+9. Save a weekly report.
+
+### Weekly report
+
+Display:
+
+- Emerging topics.
+- Popular content formats.
+- Common hook patterns.
+- Subtitle trends.
+- Editing trends.
+- Relevant sound and music trends.
+- Recommended clip durations.
+- Successful title patterns.
+- Suggested editing changes.
+
+### Automatic improvement
+
+Use findings to recommend changes to:
+
+- Clip selection.
+- Hook selection.
+- Subtitle styles.
+- Caption timing.
+- Background audio.
+- Sound effect selection.
+- Editing presets.
+- Clip duration.
+
+Create an option called:
+
+AUTO-OPTIMISE FUTURE CLIPS.
+
+When enabled, the AI can automatically apply low-risk editing improvements to future clips.
+
+However, never automatically overwrite existing presets or publish experimental edits without the user's configured approval.
+
+Do not claim to have access to private competitor analytics.
+
+Do not assume that trending audio can legally be reused.
+
+---
+
+## 17. AI SETTINGS AND CUSTOM API KEYS
+
+Create an AI Settings page.
+
+Users should be able to configure:
+
+- Provider.
+- API endpoint.
+- API key.
+- Model.
+- Temperature.
+- Maximum tokens.
+- Request timeout.
+
+Support custom providers.
+
+Add a connection test button.
+
+The backend should verify the provider configuration and return a readable success or error message.
+
+Security requirements:
+
+- API keys must never be stored in frontend local storage.
+- API keys must never be returned in API responses.
+- Encrypt stored keys.
+- Mask keys in the interface.
+- Allow users to delete or replace keys.
+- Use environment variables for application-level secrets.
+- Never commit API keys to GitHub.
+
+Implement an AI provider abstraction so different models can perform:
+
+- Highlight detection.
+- Hook generation.
+- Clip descriptions.
+- Content classification.
+- Audio selection.
+- Weekly trend analysis.
+
+AI should return structured JSON that is validated before being used.
+
+If the AI provider is unavailable, provide useful error messages and allow local transcription and manual editing to continue.
+
+---
+
+## 18. BACKEND ARCHITECTURE
+
+Use a modular Python backend.
+
+Suggested structure:
+
+backend/
+    app/
+        main.py
+        config.py
+        database.py
+
+        api/
+            auth.py
+            videos.py
+            streamers.py
+            clips.py
+            editor.py
+            audio.py
+            youtube.py
+            publishing.py
+            analytics.py
+            research.py
+            ai_settings.py
+
+        services/
+            video_import.py
+            transcription.py
+            highlight_detection.py
+            hook_generator.py
+            clip_generator.py
+            subtitle_generator.py
+            audio_manager.py
+            video_renderer.py
+            youtube_service.py
+            analytics_service.py
+            niche_research.py
+
+        ai/
+            provider_base.py
+            openai_compatible.py
+            anthropic_provider.py
+            ollama_provider.py
+            custom_provider.py
+
+        workers/
+            clip_worker.py
+            upload_worker.py
+            schedule_worker.py
+            research_worker.py
+
+        models/
+            user.py
+            streamer.py
+            video.py
+            clip.py
+            audio.py
+            schedule.py
+            analytics.py
+
+        schemas/
+        utils/
+
+    tests/
+    requirements.txt
+    Dockerfile
+
+Use clean separation between API routes, database models, AI providers and processing services.
+
+---
+
+## 19. FRONTEND ARCHITECTURE
+
+Suggested structure:
+
+frontend/
+    src/
+        components/
+            layout/
+            dashboard/
+            video/
+            editor/
+            streamer/
+            audio/
+            analytics/
+            publishing/
+
+        pages/
+            Dashboard.tsx
+            CreateClips.tsx
+            Streamers.tsx
+            VideoLibrary.tsx
+            Editor.tsx
+            AudioLibrary.tsx
+            Publishing.tsx
+            Calendar.tsx
+            Analytics.tsx
+            Research.tsx
+            AISettings.tsx
+            Settings.tsx
+
+        services/
+            api.ts
+            videoService.ts
+            streamerService.ts
+            youtubeService.ts
+            analyticsService.ts
+
+        hooks/
+        contexts/
+        types/
+        utils/
+
+Use reusable components and proper loading, empty, success and error states.
+
+The frontend must communicate with the Python backend through documented REST APIs.
+
+Use WebSockets or server-sent events for processing progress where appropriate.
+
+---
+
+## 20. DATABASE DESIGN
+
+Create database tables for:
+
+Users:
+- id
+- email
+- password_hash
+- created_at
+
+Streamers:
+- id
+- user_id
+- name
+- niche
+- configuration
+- created_at
+
+Videos:
+- id
+- user_id
+- streamer_id
+- source_url
+- title
+- duration
+- local_path
+- processing_status
+
+Clips:
+- id
+- video_id
+- streamer_id
+- start_time
+- end_time
+- title
+- description
+- hook_timestamp
+- editing_preset
+- output_path
+- status
+
+AudioAssets:
+- id
+- user_id
+- filename
+- category
+- file_path
+- duration
+- metadata
+
+AIProviders:
+- id
+- user_id
+- provider
+- endpoint
+- encrypted_api_key
+- model
+
+YouTubeAccounts:
+- id
+- user_id
+- channel_id
+- encrypted_credentials
+
+ScheduledPosts:
+- id
+- clip_id
+- scheduled_at
+- timezone
+- status
+- youtube_video_id
+
+VideoAnalytics:
+- id
+- clip_id
+- youtube_video_id
+- recorded_at
+- views
+- likes
+- comments
+- watch_time
+
+ResearchReports:
+- id
+- user_id
+- niche
+- report_date
+- report_data
+
+Add appropriate foreign keys, indexes, timestamps and ownership checks.
+
+---
+
+## 21. SECURITY
+
+Implement:
+
+- Password hashing.
+- Authentication.
+- User-specific data isolation.
+- Secure API key storage.
+- OAuth token encryption.
+- Backend environment variables.
+- File upload validation.
+- File size restrictions.
+- Rate limiting.
+- Input validation.
+- Secure error handling.
+- CORS configuration.
+- Protection against path traversal.
+- Protection against SSRF when processing URLs.
+- Background job isolation.
+
+Never allow a user to access another user's videos, audio, API keys or YouTube credentials.
+
+Do not expose internal file paths or secrets in frontend error messages.
+
+---
+
+## 22. OPEN-SOURCE REQUIREMENTS
+
+The entire application must be suitable for publishing on GitHub.
+
+Use permissively licensed open-source dependencies wherever possible.
+
+Include:
+
+- README.md
+- LICENSE
+- CONTRIBUTING.md
+- .gitignore
+- .env.example
+- docker-compose.yml
+- Backend Dockerfile.
+- Frontend Dockerfile.
+- Database setup instructions.
+- Installation instructions.
+- API documentation.
+- Deployment instructions.
+
+Document every external API requirement.
+
+Users should be able to clone the repository and run the application locally.
+
+Provide a Docker Compose setup that starts:
+
+- React frontend.
+- FastAPI backend.
+- PostgreSQL.
+- Redis.
+- Background workers.
+
+Do not commit:
+- API keys.
+- OAuth credentials.
+- Database passwords.
+- Private video files.
+- Personal audio libraries.
+
+The project should support self-hosting.
+
+---
+
+## 23. TESTING
+
+Create automated tests for:
+
+- Authentication.
+- Streamer creation.
+- Video import validation.
+- AI provider configuration.
+- Transcription.
+- Highlight detection.
+- Clip generation.
+- Hook placement.
+- Subtitle generation.
+- Audio classification.
+- FFmpeg rendering.
+- YouTube OAuth.
+- Upload handling.
+- Scheduling.
+- Analytics retrieval.
+
+Test that:
+
+1. tamar is classified as background music.
+2. say goodbye is classified as background music.
+3. ts pmo is classified as background music.
+4. Every other supplied audio file is classified as a sound effect.
+5. Custom AI providers can be configured.
+6. No Gemini integration is required.
+7. Clips render successfully in supported formats.
+8. YouTube publishing handles errors.
+9. Scheduled uploads do not publish twice.
+10. User data remains isolated.
+
+---
+
+## 24. DEVELOPMENT PHASES
+
+Do not attempt to build everything as one untested implementation.
+
+Build the application in the following order.
+
+PHASE 1 — FOUNDATION
+- Repository structure.
+- React interface.
+- FastAPI backend.
+- PostgreSQL.
+- Authentication.
+- Dashboard.
+- Streamer management.
+
+PHASE 2 — VIDEO PROCESSING
+- Video upload.
+- Supported URL import.
+- FFmpeg integration.
+- Transcription.
+- Highlight detection.
+- Clip generation.
+
+PHASE 3 — EDITOR
+- Video preview.
+- Timeline.
+- Custom aspect ratios.
+- Subtitle editor.
+- Dynamic captions.
+- Editing presets.
+- Hook placement.
+
+PHASE 4 — AUDIO
+- Audio folder scanning.
+- Background music classification.
+- Sound effect classification.
+- AI audio selection.
+- Audio mixing.
+- Volume controls.
+
+PHASE 5 — AI SYSTEM
+- Custom AI providers.
+- API key management.
+- AI highlight selection.
+- AI hook generation.
+- AI clip descriptions.
+- AI editing recommendations.
+
+PHASE 6 — YOUTUBE
+- OAuth.
+- Channel connection.
+- Video uploads.
+- Metadata.
+- Publishing status.
+- Error handling.
+
+PHASE 7 — SCHEDULING
+- Content calendar.
+- Background scheduling.
+- Retry mechanism.
+- Duplicate prevention.
+
+PHASE 8 — ANALYTICS
+- YouTube Analytics API.
+- Individual video analytics.
+- Dashboard analytics.
+- Performance comparisons.
+
+PHASE 9 — NICHE RESEARCH
+- Weekly research.
+- Trend reports.
+- Performance analysis.
+- Editing recommendations.
+- Auto-optimisation.
+
+PHASE 10 — FINALISATION
+- Automated tests.
+- Security review.
+- Docker setup.
+- GitHub documentation.
+- Deployment instructions.
+
+---
+
+## 25. IMPORTANT IMPLEMENTATION INSTRUCTIONS
+
+Do not simply create a visual prototype.
+
+Build actual working functionality.
+
+For every interface control, implement its corresponding backend interaction.
+
+If a feature requires an API credential, create a proper settings page and explain how the user obtains and configures that credential.
+
+If a feature cannot work without an external API, clearly identify the dependency rather than faking the functionality.
+
+Prioritise reliability, modularity and maintainability.
+
+Use asynchronous background processing for expensive video operations.
+
+Avoid blocking the main FastAPI request while rendering videos.
+
+Store processing logs and meaningful failure reasons.
+
+Preserve original uploaded videos.
+
+Make all generated clips editable before publication.
+
+Allow manual overrides of all AI-generated decisions.
+
+Make the application usable by a beginner without requiring knowledge of FFmpeg or Python.
+
+FINAL GOAL:
+
+Deliver a complete, self-hostable, open-source AI clipping platform with automated highlight detection, hook generation, dynamic subtitles, custom editing styles, intelligent audio selection, YouTube publishing, scheduled uploads, video analytics and weekly niche research.
+
+The result must be a functional application, not merely a frontend demonstration.

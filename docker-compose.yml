@@ -1,0 +1,15 @@
+services:
+  framedrop:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+      - ./audio:/app/audio:ro
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - AUDIO_LIBRARY_DIR=/app/audio
+    restart: unless-stopped
