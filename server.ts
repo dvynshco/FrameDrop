@@ -208,37 +208,25 @@ const uploadAudio = multer({
   },
 });
 
-// Auth helpers
-function requireAuth(req: express.Request, res: express.Response, next: express.NextFunction): void {
-  const authHeader = req.headers.authorization || '';
-  const queryToken = typeof req.query.token === 'string' ? req.query.token : '';
-  const rawToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : queryToken;
+const PUBLIC_WORKSPACE_ID = 'usr_public';
+const PUBLIC_WORKSPACE_EMAIL = 'workspace@framedrop.local';
 
-  if (!rawToken) {
-    res.status(401).json({ error: 'Authentication required.' });
-    return;
+function ensurePublicWorkspaceUser(): void {
+  const existing = db.prepare(`SELECT id FROM users WHERE id = ?`).get(PUBLIC_WORKSPACE_ID);
+  if (!existing) {
+    db.prepare(`
+      INSERT INTO users (id, email, display_name, password_hash, auto_optimise, default_timezone, created_at)
+      VALUES (?, ?, 'FrameDrop Studio', '!disabled', 0, 'UTC', ?)
+    `).run(PUBLIC_WORKSPACE_ID, PUBLIC_WORKSPACE_EMAIL, new Date().toISOString());
   }
+}
 
-  const tokenHash = hashSessionToken(rawToken);
-  const row = db
-    .prepare(
-      `SELECT s.user_id, s.expires_at, u.email
-       FROM sessions s
-       JOIN users u ON u.id = s.user_id
-       WHERE s.token_hash = ?`
-    )
-    .get(tokenHash) as { user_id: string; expires_at: string; email: string } | undefined;
+ensurePublicWorkspaceUser();
 
-  if (!row || new Date(row.expires_at).getTime() <= Date.now()) {
-    if (row) {
-      db.prepare(`DELETE FROM sessions WHERE token_hash = ?`).run(tokenHash);
-    }
-    res.status(401).json({ error: 'Session expired or invalid. Please sign in again.' });
-    return;
-  }
-
-  req.userId = row.user_id;
-  req.userEmail = row.email;
+// Public workspace middleware — no sign-in required.
+function requireAuth(req: express.Request, _res: express.Response, next: express.NextFunction): void {
+  req.userId = PUBLIC_WORKSPACE_ID;
+  req.userEmail = PUBLIC_WORKSPACE_EMAIL;
   next();
 }
 

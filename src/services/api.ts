@@ -1,25 +1,17 @@
-// Session token is held strictly in JS memory (never localStorage or sessionStorage).
-let authToken: string | null = null;
-
-export function setAuthToken(token: string | null): void {
-  authToken = token;
+export function setAuthToken(_token: string | null): void {
+  // No sign-in required; public workspace mode is active.
 }
 
 export function getAuthToken(): string | null {
-  return authToken;
+  return null;
 }
 
 export function mediaUrl(path: string): string {
-  if (!authToken) return path;
-  const sep = path.includes('?') ? '&' : '?';
-  return `${path}${sep}token=${encodeURIComponent(authToken)}`;
+  return path;
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers || {});
-  if (authToken) {
-    headers.set('Authorization', `Bearer ${authToken}`);
-  }
   if (options.body && !(options.body instanceof FormData) && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }

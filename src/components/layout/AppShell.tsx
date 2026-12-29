@@ -15,7 +15,6 @@ import {
   Settings,
   PanelLeftClose,
   PanelLeftOpen,
-  LogOut,
   Plus,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -54,7 +53,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
 
   const currentBasePath = '/' + (location.pathname.split('/')[1] || '');
   const pageTitle = ROUTE_TITLES[currentBasePath] || 'FrameDrop';
@@ -110,24 +109,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           })}
         </nav>
 
-        <div className="border-t border-[#252532] p-3">
-          {!collapsed && user && (
-            <div className="mb-2 px-2">
-              <div className="truncate text-sm font-medium text-[#F4F4F7]">{user.displayName}</div>
-              <div className="truncate text-xs text-[#717182]">{user.email}</div>
-            </div>
-          )}
-          <button
-            onClick={() => void logout()}
-            title="Sign out"
-            className={`flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-sm text-[#A1A1B2] hover:bg-[#191922] hover:text-[#F4F4F7] transition-colors cursor-pointer ${
-              collapsed ? 'justify-center px-0' : ''
-            }`}
-          >
-            <LogOut className="h-4 w-4 shrink-0" />
-            {!collapsed && <span className="whitespace-nowrap">Sign out</span>}
-          </button>
-        </div>
+        {!collapsed && (
+          <div className="border-t border-[#252532] px-4 py-3">
+            <div className="truncate text-xs font-medium text-[#F4F4F7]">{user.displayName}</div>
+            <div className="truncate text-[11px] text-[#717182]">Open workspace</div>
+          </div>
+        )}
       </aside>
 
       {/* Main Content */}
